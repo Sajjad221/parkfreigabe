@@ -1,0 +1,77 @@
+* { box-sizing:border-box }
+:root { --ink:#112b42; --blue:#174568; --accent:#ffcc55; --muted:#516577; --line:#dae3e9 }
+body { margin:0; color:var(--ink); background:#f2f5f7; font:16px/1.5 system-ui,sans-serif }
+.wrap { width:min(984px,92%); margin:auto }
+header { background:white; border-bottom:1px solid var(--line); margin-bottom:36px }
+header .wrap,.brand,.row { display:flex; align-items:center }
+header .wrap,.row { justify-content:space-between; padding:19px 0 }
+.brand { gap:10px; font-size:20px; font-weight:750; letter-spacing:-.7px }
+.brand b { display:grid; place-items:center; background:var(--accent); width:35px; height:35px; border-radius:10px; font-size:25px; line-height:1 }
+.desk { font-size:15px; color:var(--muted); font-weight:600 }
+.card { background:white; overflow:hidden; border-radius:21px; box-shadow:0 6px 22px #1a384509; border:1px solid var(--line) }
+.hero { display:grid; grid-template-columns:1.15fr 1fr }
+.intro,.art { background:linear-gradient(125deg,#10283e,#194668); color:white }
+.intro { padding:38px 38px 16px; display:flex; flex-direction:column; align-items:start }
+small { font-weight:700; font-size:12px; text-transform:uppercase; letter-spacing:1.55px }
+.intro small { color:var(--accent) }
+h1,h2,p { margin:0 }
+h1 { font-size:clamp(28px,3vw,37px); line-height:1.18; letter-spacing:-1.3px; margin:9px 0 14px }
+h2 { font-size:22px; letter-spacing:-.65px }
+p,footer,#empty,.labels { color:var(--muted) }
+.intro p { color:#d5e4ef; max-width:390px }
+.intro img { display:block; margin:auto auto 0; width:min(100%,358px); padding-top:16px }
+.issue { display:grid; place-content:center; text-align:center; min-height:400px; padding:20px }
+#ready p { margin:10px auto 23px; max-width:285px }
+button,a { font:inherit; font-weight:650; cursor:pointer; color:var(--ink) }
+button { border:0; background:var(--accent); border-radius:11px; min-height:50px; padding:10px 24px; display:flex; align-items:center; justify-content:center; gap:9px; width:100% }
+button:hover { background:#ffc134 }
+button:disabled { opacity:.6; cursor:wait }
+button span { font-size:21px; line-height:1 }
+#qr { display:block; width:222px; height:222px; margin:auto; border:1px solid var(--line); border-radius:14px }
+#remaining,#link { display:block; margin-top:7px; font-size:15px }
+#remaining { font-variant-numeric:tabular-nums }
+#another { font-size:14px; background:#edf2f6; margin-top:14px; min-height:38px }
+#another:hover { background:#dce7ee }
+#mode,footer { font-size:13px; margin-top:16px }
+.history { margin-top:24px }
+.row { padding:20px 26px }
+#count,.active,.expired { font-size:13px; font-weight:650; padding:4px 11px; border-radius:18px }
+#count { background:#e9f1f8; color:var(--blue) }
+.active { color:#126444; background:#dcf7eb }
+.expired { color:#475969; background:#eef1f4 }
+#empty { text-align:center; padding:31px 14px; border-top:1px solid var(--line); font-size:15px }
+.line { display:grid; grid-template-columns:1.1fr 1.25fr 1.25fr 110px; gap:8px; align-items:center; justify-items:start; border-top:1px solid var(--line); padding:16px 26px; font-size:14px }
+.labels { padding-block:11px; background:#f8fafb }
+.labels small { font-size:11px }
+.plate { background:white; color:#101e33; border:1.5px solid currentColor; border-left:8px solid #185695; font:bold 16px/1.3 monospace; padding:4px 9px; border-radius:5px; overflow-wrap:anywhere }
+footer { text-align:center; margin:23px auto 38px }
+.driver main { width:min(92%,435px); margin:5vh auto 0 }
+.driver .brand { margin:0 auto 23px; justify-content:center }
+.art { text-align:center; line-height:0 }
+.art img { width:68%; padding:10px 0 5px }
+.pad { padding:28px }
+.pad h1 { font-size:29px }
+.pad small { color:var(--muted) }
+label { display:block; font-size:14px; font-weight:650; margin:22px 0 6px }
+input { font:650 22px/1.4 monospace; text-transform:uppercase; padding:12px; border:1.5px solid #899dac; border-radius:9px; width:100%; color:var(--ink) }
+input::placeholder { color:#81909d }
+form button { margin-top:16px; padding-inline:8px }
+[role=alert]:not(:empty) { color:#9d2c19; font-size:14px; margin-top:10px }
+#ticket { margin-top:20px; padding:21px; background:#e4f6ed; border-radius:12px }
+#ticket strong { display:inline-block; font-size:23px; margin-bottom:12px }
+#ticket b { color:#116243 }
+@media(max-width:780px) {
+  header { margin-bottom:18px }
+  .hero { display:block }
+  .intro,.pad { padding:22px }
+  .intro img { display:none }
+  .issue { min-height:245px }
+  .row,.line { padding:16px }
+  .line { grid-template-columns:1fr auto; gap:6px; font-size:13px }
+  .labels { display:none }
+  .active,.expired { grid-column:2; grid-row:1 }
+  .start,.end { grid-column:1/-1 }
+  .start::before { content:'Von ' }
+  .end::before { content:'Bis ' }
+  h2 { font-size:20px }
+}

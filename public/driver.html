@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fahrzeug anmelden · Parkfreigabe</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/driver.js"></script>
+</head>
+<body class="driver">
+  <main>
+    <div class="brand"><b>P</b> Parkfreigabe</div>
+    <section class="card" aria-live="polite">
+      <div class="art"><img src="/van.svg" alt=""></div>
+      <div class="pad">
+        <small>Lieferverkehr</small>
+        <h1 id="title">Code wird geprüft …</h1>
+        <p id="info"></p>
+        <form hidden>
+          <label for="plate">Kennzeichen</label>
+          <input id="plate" placeholder="B-AB 1234" maxlength="32" required autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="hint">
+          <p id="hint" role="alert"></p>
+          <button>Für 24 Stunden freischalten <span>→</span></button>
+        </form>
+        <div id="ticket" hidden>
+          <strong class="plate"></strong>
+          <p>Gültig bis<br><b id="end"></b></p>
+        </div>
+      </div>
+    </section>
+    <footer>Demoversion · Keine echte Parkerlaubnis</footer>
+  </main>
+</body>
+</html>

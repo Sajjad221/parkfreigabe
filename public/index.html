@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Empfang · Parkfreigabe</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/desk.js"></script>
+</head>
+<body>
+  <header><div class="wrap"><div class="brand"><b>P</b> Parkfreigabe</div><span class="desk">Empfang</span></div></header>
+  <main class="wrap">
+    <div class="hero card">
+      <div class="intro">
+        <small>Lieferverkehr</small>
+        <h1>Parken für 24 Stunden</h1>
+        <p>Erstelle pro Fahrzeug einen QR-Code. Die Parkzeit beginnt, sobald das Kennzeichen bestätigt wird.</p>
+        <img src="/van.svg" alt="">
+      </div>
+      <section class="issue">
+        <div id="ready">
+          <h2 id="message">Neue Freigabe</h2>
+          <p>Jeder Code ist 10 Minuten gültig und lässt sich einmal einlösen.</p>
+          <button id="generate"><span>＋</span> QR-Code erstellen</button>
+        </div>
+        <div hidden id="scan">
+          <img alt="Einmaliger QR-Code für die Anmeldung" id="qr">
+          <strong id="remaining"></strong>
+          <a target="_blank" rel="noopener" id="link">Am Rechner öffnen ↗</a>
+          <button id="another">Weiteren Code erstellen</button>
+        </div>
+        <p id="mode"></p>
+        <p role="alert" id="error"></p>
+      </section>
+    </div>
+    <section class="card history">
+      <div class="row"><h2>Parkfreigaben</h2><span id="count"></span></div>
+      <div id="empty">Noch keine Parkfreigaben erteilt.</div>
+      <div id="list" hidden>
+        <div class="line labels"><small>Kennzeichen</small><small>Freigabe ab</small><small>Gültig bis</small><small>Status</small></div>
+        <div id="entries"></div>
+      </div>
+    </section>
+    <footer>Demoversion · Simulierte Parkfreigaben · Ortszeit Berlin</footer>
+  </main>
+</body>
+</html>
