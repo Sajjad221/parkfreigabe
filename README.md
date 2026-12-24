@@ -1,7 +1,7 @@
 # Parkfreigabe für Lieferfahrzeuge
 
-Der Empfang gibt pro Lieferung einen QR-Code aus. Der Fahrer öffnet damit ein
-Formular und bestätigt sein Kennzeichen. Ab diesem Moment ist das Fahrzeug
+Der Empfang gibt pro Lieferung eine sechsstellige PIN und separat einen QR-Code aus.
+Der Fahrer scannt den Code und bestätigt sein Kennzeichen mit der PIN. Ab diesem Moment ist das Fahrzeug
 für genau 24 Stunden freigeschaltet. Der Empfang sieht aktive und abgelaufene
 Freigaben. Der Prototyp simuliert die Freigabe lokal, ohne Schranke oder Kamera.
 
@@ -20,17 +20,20 @@ und diese Datei löschen. Bitte ausschließlich erfundene Kennzeichen verwenden.
 
 ## In zwei Minuten ausprobieren
 
-1. Am Empfang **QR-Code erstellen** wählen. Über **Am Rechner öffnen** das
-   Formular in einem zweiten Tab öffnen. Zum Test der Einmalsperre den Link
-   vorab in einem weiteren Tab öffnen.
-2. Zuerst `???` eingeben. Die Eingabe wird abgelehnt. Anschließend `B-AB 1234`
-   bestätigen. Die Bestätigung zeigt Kennzeichen und Ablaufzeit in Berliner Ortszeit.
-3. Im zweiten Formular denselben Code mit einem anderen Kennzeichen einlösen.
-   Der Versuch wird abgelehnt. Am Empfang erscheint nach wenigen Sekunden nur
-   die erste Freigabe. Server neu starten und die Übersicht erneut öffnen.
-4. Automatische Tests im Projektordner mit `node --test` ausführen.
-   Sie nutzen eigene Testdaten und eine steuerbare Uhr für Grenzfälle.
-   Unter anderem werden parallele Anfragen, der Zeitwechsel und ein Neustart geprüft.
+1. Am Empfang **PIN erstellen** wählen. Die sechs Ziffern für die Demo merken,
+   einschließlich führender Nullen. In der Praxis den Lieferauftrag prüfen und
+   dem berechtigten Fahrer die PIN vertraulich mitteilen.
+2. **PIN ausblenden und QR-Code zeigen** wählen. Mit **Am Rechner öffnen**
+   den Link zweimal in separaten Tabs öffnen.
+3. Im ersten Tab `B-AB 1234` und zunächst eine falsche sechsstellige PIN
+   eingeben. Vier Versuche bleiben. Mit der richtigen PIN bestätigen. Die
+   Bestätigung zeigt Kennzeichen und Ablaufzeit in Berliner Ortszeit.
+4. Im zweiten Tab ein anderes Kennzeichen mit derselben PIN eingeben. Die App
+   lehnt eine zweite Freigabe ab. Am Empfang erscheint nur die erste Freigabe.
+5. Optional bei einer neuen Einladung fünfmal eine falsche PIN eingeben.
+   Auch nach dem Neuladen bleibt der Code gesperrt. Am Empfang neu beginnen.
+6. Mit `node --test` alle 14 Tests ausführen. Sie verwenden eigene Testdaten,
+   unter anderem für parallele Anfragen, Zeitwechsel und Neustarts.
 
 ### Optional mit echter Handykamera
 
@@ -41,7 +44,7 @@ Für den Handytest beide Geräte mit demselben vertrauenswürdigen WLAN verbinde
    `node server.js 192.168.1.23`. Die eigene Adresse einsetzen. Beim normalen
    Start werden mögliche Adressen ausgegeben.
 2. Den Empfang am Rechner wieder unter **http://127.0.0.1:8080** öffnen.
-   Einen neuen Code erstellen und mit der Handykamera scannen.
+   PIN separat weitergeben, danach den QR-Code mit der Handykamera scannen.
 3. Falls das Formular nicht lädt, die lokale IP, die Freigabe von TCP-Port
    8080 im privaten Netzwerk und die WLAN-Client-Isolation prüfen. Bei einem
    isolierten Gastnetz die Demo am Rechner verwenden.
@@ -66,24 +69,36 @@ Kein Betrieb im öffentlichen Netz und keine echten Fahrzeugdaten.
   Entwicklungsschritte in Git erfasst und automatisierte Prüfungen ausgeführt.
   Die Anwendung selbst verwendet keine KI.
 
-## Warum ein Einmalcode?
+## Wie schützt die Anwendung vor Missbrauch?
 
-Ein dauerhaft ausgehängter Code könnte fotografiert und weitergegeben werden.
-Hier gibt der Empfang für jede berechtigte Lieferung einen neuen Link mit
-24 zufälligen Bytes aus. Der Server speichert nur den SHA-256-Hash des Tokens.
-Der Link ist zehn Minuten gültig. Ein Seitenaufruf oder eine fehlerhafte Eingabe
-verbraucht ihn nicht, da auch eine automatische Linkvorschau die Seite laden kann.
+Ein Foto des QR-Codes verrät nur den Link. Für die Freigabe braucht der Fahrer
+zusätzlich die PIN. Der lokale Empfang erhält beides einmalig vom Server. Die
+Oberfläche entfernt die PIN aus der Anzeige, bevor sie den QR-Code zeigt.
+Die PIN steht weder im Link noch im Freigabeverzeichnis.
 
-Die Bestätigung aktualisiert in **einer** SQL-Anweisung nur den passenden,
-noch freien und nicht abgelaufenen Datensatz. So können zwei gleichzeitige
-Anfragen nicht beide gewinnen. Ab dem erfolgreichen Einlösen laufen 86.400
-Sekunden, unabhängig von Sommer- oder Winterzeit. Anders als ein neuer Code
-verlängert das bloße Öffnen des Links keine Freigabe.
+- **Erzeugung:** Der Server erzeugt für jede Einladung einen zufälligen Token
+  aus 24 Bytes und unabhängig davon eine PIN zwischen `000000` und `999999`.
+  Beide gelten für zehn Minuten ab Erstellung. Ein Scan verbraucht keinen Versuch.
+- **Speicherung:** SQLite enthält den SHA-256-Hash des Tokens und einen mit
+  scrypt abgeleiteten PIN-Prüfwert. Der individuelle Token dient als Salt.
+  Bei Erfolg oder Sperre wird der Prüfwert entfernt. Die Prüfung verwendet
+  `timingSafeEqual` für den Vergleich der beiden gleich langen Werte.
+- **Fehlversuche:** Bei einem plausiblen Kennzeichen zählt jede falsche oder
+  fehlende PIN serverseitig. Eine unplausible Kennzeicheneingabe wird bereits
+  vor dem PIN-Vergleich abgelehnt. Nach fünf Fehlversuchen bleibt genau diese
+  Einladung gesperrt, auch nach einem Neustart. Der Empfang stellt nach
+  erneuter Prüfung eine neue Einladung aus. Vor dem Update erzeugte Links
+  ohne PIN sind gesperrt. Erteilte Freigaben bleiben erhalten.
+- **Gleichzeitige Zugriffe:** Eine SQLite-Schreibtransaktion umfasst Prüfung,
+  Fehlversuch oder Freigabe. Ein bedingtes UPDATE bestätigt nur eine noch
+  offene, gültige Einladung. Dann laufen genau 86.400 Sekunden Parkzeit.
 
-**Grenze:** Wer einen gültigen Link vor dem Fahrer erhält, könnte ihn zuerst
-einlösen. Der Prototyp prüft den Besitz des Links, nicht die Identität des
-Fahrers. Eine zweite, separat ausgegebene Einladung bleibt bis zu ihrer
-eigenen Frist nutzbar. Es gibt keine automatische Sperre pro Kennzeichen.
+**Grenzen:** Die getrennte Übergabe setzt einen vertrauenswürdigen Empfang
+voraus. Wer PIN und Link erhält, kann zuerst einlösen. Wer nur den Link kennt,
+kann durch falsche Eingaben eine Sperre provozieren. Die App prüft keine
+Identität. Für den produktiven Einsatz wären HTTPS, eine Anmeldung für den
+Empfang und die Bindung an einen Lieferauftrag sinnvoll. Eine andere Einladung
+für dasselbe Fahrzeug bleibt unabhängig gültig.
 
 ## Annahmen und offene Fragen
 
