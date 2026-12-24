@@ -15,20 +15,28 @@
       <div class="intro">
         <small>Lieferverkehr</small>
         <h1>Parken für 24 Stunden</h1>
-        <p>Erstelle pro Fahrzeug einen QR-Code. Die Parkzeit beginnt, sobald das Kennzeichen bestätigt wird.</p>
+        <p>Gib jedem Fahrer eine eigene PIN und einen QR-Code. Die Parkzeit beginnt, sobald das Kennzeichen bestätigt wird.</p>
         <img src="/van.svg" alt="">
       </div>
       <section class="issue">
         <div id="ready">
           <h2 id="message">Neue Freigabe</h2>
-          <p>Jeder Code ist 10 Minuten gültig und lässt sich einmal einlösen.</p>
-          <button id="generate"><span>＋</span> QR-Code erstellen</button>
+          <p>Gib zuerst die PIN persönlich weiter. Zeige erst danach den QR-Code. Beide gelten für zehn Minuten.</p>
+          <button id="generate"><span>＋</span> PIN erstellen</button>
+        </div>
+        <div hidden id="handover">
+          <small>1 von 2 · Nur für den Empfang</small>
+          <h2>PIN persönlich weitergeben</h2>
+          <strong id="secret"></strong>
+          <p>Prüfe den Lieferauftrag. Teile die PIN vertraulich mit. Sie wird nur einmal angezeigt.</p>
+          <button id="reveal">PIN ausblenden und QR-Code zeigen</button>
         </div>
         <div hidden id="scan">
+          <small>2 von 2 · Jetzt scannen</small>
           <img alt="Einmaliger QR-Code für die Anmeldung" id="qr">
           <strong id="remaining"></strong>
           <a target="_blank" rel="noopener" id="link">Am Rechner öffnen ↗</a>
-          <button id="another">Weiteren Code erstellen</button>
+          <button id="another">Neue PIN erstellen</button>
         </div>
         <p id="mode"></p>
         <p role="alert" id="error"></p>

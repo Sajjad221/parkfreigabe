@@ -75,3 +75,10 @@ form button { margin-top:16px; padding-inline:8px }
   .end::before { content:'Bis ' }
   h2 { font-size:20px }
 }
+#handover { max-width:342px }
+#handover h2 { margin-top:8px }
+#handover p { font-size:15px; margin:0 auto 20px }
+#secret { display:block; font:700 36px/1.6 monospace; letter-spacing:.18em; padding-left:.18em; border-radius:12px; background:#edf2f6; margin:14px auto; width:fit-content; padding-inline:24px 18px }
+#reveal { font-size:15px; padding-inline:12px }
+#scan small { display:block; margin-bottom:9px }
+#pin { letter-spacing:.24em }

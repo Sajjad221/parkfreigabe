@@ -11,24 +11,51 @@ async function request(path, options) {
 function countdown() {
   if (!current) return;
   const seconds = Math.max(0, Math.ceil((current.deadline - Date.now()) / 1000));
+  if (!seconds) return finish('expired');
   const minutes = Math.floor(seconds / 60);
   byId('remaining').textContent = 'Noch ' + minutes + ':' + String(seconds % 60).padStart(2, '0') + ' Min. gültig';
+}
+
+function clearDisplay() {
+  byId('secret').textContent = '';
+  byId('handover').hidden = byId('scan').hidden = true;
+  byId('qr').removeAttribute('src');
+  byId('link').removeAttribute('href');
+}
+
+function finish(status) {
+  clearDisplay();
+  current = null;
+  byId('ready').hidden = false;
+  const messages = { used: 'Freigabe erteilt ✓', locked: 'Code gesperrt' };
+  byId('message').textContent = messages[status] || 'Code abgelaufen';
 }
 
 async function generate() {
   byId('generate').disabled = byId('another').disabled = true;
   try {
-    current = await request('/issue', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+    const { pin, ...invitation } = await request('/issue', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+    clearDisplay();
+    current = invitation;
     byId('ready').hidden = true;
-    byId('qr').src = current.image;
-    byId('link').href = '/p/' + current.token;
-    byId('scan').hidden = false;
-    countdown();
+    byId('secret').textContent = pin;
+    byId('handover').hidden = false;
+    byId('reveal').focus();
     byId('error').textContent = '';
   } catch {
     byId('error').textContent = 'Code konnte nicht erstellt werden. Bitte erneut versuchen.';
   } finally { byId('generate').disabled = byId('another').disabled = false; }
 }
+
+byId('reveal').onclick = () => {
+  if (!current || current.deadline <= Date.now()) return finish('expired');
+  clearDisplay();
+  byId('qr').src = current.image;
+  byId('link').href = '/p/' + current.token;
+  byId('scan').hidden = false;
+  countdown();
+  byId('link').focus();
+};
 
 const date = new Intl.DateTimeFormat('de-DE', {
   timeZone: 'Europe/Berlin', dateStyle: 'medium', timeStyle: 'medium'
@@ -68,10 +95,7 @@ async function refresh() {
     if (token) {
       const { status } = await request('/status/' + token);
       if (current?.token === token && status !== 'open') {
-        current = null;
-        byId('scan').hidden = true;
-        byId('ready').hidden = false;
-        byId('message').textContent = status === 'used' ? 'Freigabe erteilt ✓' : 'Code abgelaufen';
+        finish(status);
       }
     }
     byId('error').textContent = '';

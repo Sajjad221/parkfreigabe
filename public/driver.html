@@ -20,6 +20,8 @@
         <form hidden>
           <label for="plate">Kennzeichen</label>
           <input id="plate" placeholder="B-AB 1234" maxlength="32" required autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="hint">
+          <label for="pin">Sechsstellige PIN vom Empfang</label>
+          <input id="pin" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autocomplete="one-time-code" aria-describedby="hint">
           <p id="hint" role="alert"></p>
           <button>Für 24 Stunden freischalten <span>→</span></button>
         </form>
