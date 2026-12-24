@@ -49,9 +49,9 @@ function createServer(parking, lanIP = null) {
           return send(403, { error: 'origin' });
         }
         if (admin && path === '/issue') {
-          const { token, deadline } = parking.issue();
+          const { token, pin, deadline } = parking.issue();
           const url = `http://${lanIP || LOCAL}:${localPort}/p/${token}`;
-          return send(201, { token, deadline, image: qrImage(url) });
+          return send(201, { token, pin, deadline, image: qrImage(url) });
         }
         if (pass) {
           let body = '';
@@ -63,8 +63,11 @@ function createServer(parking, lanIP = null) {
           let input;
           try { input = JSON.parse(body); }
           catch { return send(400, { error: 'plate' }); }
-          const result = parking.redeem(pass[1], input?.plate);
-          return send(result.permit ? 201 : result.error === 'plate' ? 422 : 410, result);
+          const result = parking.redeem(pass[1], input?.plate, input?.pin);
+          if (result.permit) return send(201, result);
+          if (result.error === 'pin') return send(403, result);
+          if (result.error === 'locked') return send(423, result);
+          return send(result.error === 'plate' ? 422 : 410, result);
         }
       }
       return send(404, { error: 'not_found' });
